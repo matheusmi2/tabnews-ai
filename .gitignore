@@ -1,2 +1,16 @@
+# Dependências e saída de build
 /node_modules/
 /.next/
+/out/
+/coverage/
+
+# Configuração local e credenciais
+/.env*
+!/.env.example
+!/.env.*.example
+/.aws/
+/.vercel/
+
+# Logs e metadados do sistema
+*.log
+.DS_Store

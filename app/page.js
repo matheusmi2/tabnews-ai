@@ -1,16 +1,38 @@
-const title = 'Dólar comercial é cotado a R$ 5,57';
+import { Suspense } from 'react';
+import Celebration from './celebration';
 
-export const metadata = { title };
+const tabNewsUrl = 'https://www.tabnews.com.br/';
+
+export const metadata = { title: 'TabNews em construção' };
+
+async function PublishedCount() {
+  try {
+    const response = await fetch(`${tabNewsUrl}api/v1/contents?per_page=1&strategy=new`, {
+      cache: 'no-store',
+      signal: AbortSignal.timeout(5000),
+    });
+    const total = response.headers.get('x-pagination-total-rows');
+
+    if (response.ok && total && /^\d+$/.test(total)) {
+      return <p><strong>{Number(total).toLocaleString('pt-BR')}</strong> conteúdos publicados no TabNews</p>;
+    }
+  } catch {
+    // A página continua disponível se a API estiver fora do ar.
+  }
+
+  return <p>Total de conteúdos indisponível no momento.</p>;
+}
 
 export default function Home() {
   return (
-    <article>
-      <h1>{title}</h1>
-      <p>
-        Na manhã desta terça-feira, 1º de dezembro de 2026, o dólar comercial valia R$ 5,5684,
-        com queda de 0,02% em relação ao pregão anterior, segundo o{' '}
-        <a href="https://cotacaododia.com/dolar/">Cotação do Dia</a>.
-      </p>
-    </article>
+    <main>
+      <Celebration />
+      <h1>Em construção</h1>
+      <p>Estamos nesse exato momento reconstruindo o TabNews, um lugar na internet para quem trabalha com tecnologia e precisa consumir conteúdos com valor concreto</p>
+      <Suspense fallback={<p>Consultando o total de conteúdos…</p>}>
+        <PublishedCount />
+      </Suspense>
+      <a className="tabnews-link" href={tabNewsUrl}>Visite o TabNews oficial</a>
+    </main>
   );
 }

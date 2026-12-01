@@ -1,5 +1,61 @@
-article {
-  max-width: 40rem;
+body {
+  margin: 0;
+  background: #0b1930;
+  color: #f1f5f9;
+  font-family: 'Roboto Variable', Roboto, sans-serif;
+}
+
+main {
+  box-sizing: border-box;
+  display: grid;
+  align-content: center;
+  justify-items: center;
+  gap: clamp(1.5rem, 4vmin, 2.25rem);
+  min-height: 100svh;
+  max-width: 50rem;
   margin-inline: auto;
+  padding: 3rem 1.5rem;
   text-align: center;
+}
+
+main h1 {
+  margin: 0;
+  font-size: clamp(2rem, 7vw, 4.5rem);
+  font-weight: 800;
+  letter-spacing: -0.045em;
+  line-height: 1.05;
+  text-transform: uppercase;
+}
+
+main p {
+  margin: 0;
+  color: #cbd5e1;
+  max-width: 58ch;
+  font-size: clamp(1.2rem, 1rem + 1vw, 1.5rem);
+  line-height: 1.55;
+  text-wrap: pretty;
+}
+
+main strong {
+  color: #f1f5f9;
+}
+
+.tabnews-link {
+  display: inline-block;
+  padding: 0.75rem 1.25rem;
+  border-radius: 0.5rem;
+  background: #4ade80;
+  color: #052e16;
+  font-size: 1.125rem;
+  font-weight: 700;
+  text-decoration: none;
+}
+
+.tabnews-link:hover {
+  background: #86efac;
+}
+
+.tabnews-link:focus-visible {
+  outline: 2px solid #f1f5f9;
+  outline-offset: 4px;
 }
