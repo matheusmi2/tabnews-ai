@@ -1,17 +1,47 @@
-'use client';
+"use client";
 
-import { useEffect, useRef, useState } from 'react';
-import Confetti from 'react-confetti';
+import { useEffect, useState } from "react";
+
+function rainEmission(elapsed, start, target, duration) {
+  // Uma primeira leva entra junta; as demais peças entram durante toda a chuva.
+  const firstWave = (target - start) * 0.08;
+  const remaining = target - start - firstWave;
+  return start + firstWave + remaining * (elapsed / duration);
+}
 
 export default function Celebration() {
-  const canvasRef = useRef(null);
+  const [Confetti, setConfetti] = useState(null);
   const [viewport, setViewport] = useState(null);
   const [finished, setFinished] = useState(false);
 
   useEffect(() => {
-    if (finished) return;
+    let cancelled = false;
 
-    const reducedMotion = window.matchMedia('(prefers-reduced-motion: reduce)');
+    async function loadConfetti() {
+      try {
+        const { default: Confetti } = await import("react-confetti");
+        if (!cancelled) setConfetti(() => Confetti);
+      } catch {
+        // A página continua utilizável se a animação não carregar.
+      }
+    }
+
+    if (document.readyState === "complete") {
+      loadConfetti();
+    } else {
+      window.addEventListener("load", loadConfetti, { once: true });
+    }
+
+    return () => {
+      cancelled = true;
+      window.removeEventListener("load", loadConfetti);
+    };
+  }, []);
+
+  useEffect(() => {
+    if (!Confetti || finished) return;
+
+    const reducedMotion = window.matchMedia("(prefers-reduced-motion: reduce)");
 
     function measureViewport() {
       setViewport({
@@ -22,30 +52,40 @@ export default function Celebration() {
     }
 
     measureViewport();
-    window.addEventListener('resize', measureViewport);
-    return () => window.removeEventListener('resize', measureViewport);
-  }, [finished]);
+    window.addEventListener("resize", measureViewport);
+    return () => window.removeEventListener("resize", measureViewport);
+  }, [Confetti, finished]);
 
-  if (!viewport || finished) return null;
+  if (!Confetti || !viewport || finished) return null;
 
   const { width, height, reducedMotion } = viewport;
-  const particleCount = Math.min(1000, Math.max(450, Math.round(width * height / 1400)));
+  const particleCount = Math.min(
+    1000,
+    Math.max(450, Math.round((width * height) / 1400)),
+  );
 
   return (
     <Confetti
-      ref={canvasRef}
       width={width}
       height={height}
       aria-hidden="true"
-      style={{ position: 'fixed' }}
-      confettiSource={{ x: 0, y: 0, w: width, h: height * 0.85 }}
-      colors={['#5eead4', '#60a5fa', '#fde047', '#fb7185', '#c4b5fd', '#ffffff']}
+      style={{ position: "fixed", pointerEvents: "none" }}
+      confettiSource={{ x: 0, y: -16, w: width, h: 0 }}
+      colors={[
+        "#5eead4",
+        "#60a5fa",
+        "#fde047",
+        "#fb7185",
+        "#c4b5fd",
+        "#ffffff",
+      ]}
       initialVelocityY={{ min: 1, max: 4 }}
       initialVelocityX={reducedMotion ? 0.5 : 3}
       gravity={0.25}
       numberOfPieces={reducedMotion ? 80 : particleCount}
       recycle={false}
-      tweenDuration={reducedMotion ? 180 : 600}
+      tweenFunction={rainEmission}
+      tweenDuration={3000}
       onConfettiComplete={() => setFinished(true)}
     />
   );
